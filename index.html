@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rubrik Penilaian</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .rubric-cell { transition: background 0.2s, transform 0.15s; }
+    .rubric-cell:hover { transform: translateY(-1px); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp 0.5s ease forwards; opacity:0; }
+    .fade-up:nth-child(1){animation-delay:.05s}.fade-up:nth-child(2){animation-delay:.1s}.fade-up:nth-child(3){animation-delay:.15s}.fade-up:nth-child(4){animation-delay:.2s}.fade-up:nth-child(5){animation-delay:.25s}.fade-up:nth-child(6){animation-delay:.3s}
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background:#f0ebe3;">
+   <div class="max-w-5xl mx-auto px-4 py-8 sm:py-12"><!-- Header -->
+    <div class="text-center mb-8 fade-up">
+     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold mb-4" style="background:#d4a373;color:#fff;"><i data-lucide="clipboard-check" style="width:16px;height:16px;"></i> <span id="subjectDisplay">Mata Pelajaran</span>
+     </div>
+     <h1 id="titleDisplay" class="text-3xl sm:text-4xl font-800 tracking-tight" style="color:#2c2418;">Rubrik Penilaian</h1>
+     <div class="w-16 h-1 mx-auto mt-3 rounded-full" style="background:#d4a373;"></div>
+    </div><!-- Table -->
+    <div class="rounded-2xl overflow-hidden shadow-lg fade-up" style="background:#fff;border:1px solid #e6ddd1;">
+     <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-sm">
+       <thead>
+        <tr style="background:#2c2418;color:#f5f0ea;">
+         <th class="px-4 py-3.5 text-left font-700 w-[18%]">Aspek</th>
+         <th class="px-4 py-3.5 text-center font-700 w-[20.5%]"><span class="inline-flex items-center gap-1"><i data-lucide="star" style="width:14px;height:14px;color:#d4a373;"></i> 4 — Sangat Baik</span></th>
+         <th class="px-4 py-3.5 text-center font-700 w-[20.5%]">3 — Baik</th>
+         <th class="px-4 py-3.5 text-center font-700 w-[20.5%]">2 — Cukup</th>
+         <th class="px-4 py-3.5 text-center font-700 w-[20.5%]">1 — Kurang</th>
+        </tr>
+       </thead>
+       <tbody id="rubricBody"></tbody>
+      </table>
+     </div>
+    </div><!-- Legend -->
+    <div class="mt-6 flex flex-wrap gap-3 justify-center fade-up">
+     <div class="flex items-center gap-2 text-xs font-600" style="color:#5a4d3a;">
+      <span class="w-3 h-3 rounded-full inline-block" style="background:#4a7c59;"></span> 4 = 90–100
+     </div>
+     <div class="flex items-center gap-2 text-xs font-600" style="color:#5a4d3a;">
+      <span class="w-3 h-3 rounded-full inline-block" style="background:#d4a373;"></span> 3 = 75–89
+     </div>
+     <div class="flex items-center gap-2 text-xs font-600" style="color:#5a4d3a;">
+      <span class="w-3 h-3 rounded-full inline-block" style="background:#c08552;"></span> 2 = 60–74
+     </div>
+     <div class="flex items-center gap-2 text-xs font-600" style="color:#5a4d3a;">
+      <span class="w-3 h-3 rounded-full inline-block" style="background:#9e3b33;"></span> 1 = &lt;60
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+const rubricData = [
+  {
+    aspect: "Pemahaman Materi",
+    levels: [
+      "Menunjukkan pemahaman mendalam dan mampu menjelaskan konsep dengan contoh relevan secara mandiri.",
+      "Memahami konsep dengan baik dan dapat menjelaskan sebagian besar materi dengan benar.",
+      "Memahami konsep dasar namun masih memerlukan bimbingan dalam penjelasan.",
+      "Belum memahami konsep dasar dan memerlukan banyak bimbingan."
+    ]
+  },
+  {
+    aspect: "Keterampilan Berpikir Kritis",
+    levels: [
+      "Mampu menganalisis, mengevaluasi, dan menyintesis informasi dengan sangat baik.",
+      "Mampu menganalisis dan mengevaluasi informasi dengan baik.",
+      "Mampu menganalisis informasi secara sederhana dengan bantuan arahan.",
+      "Belum mampu menganalisis informasi secara mandiri."
+    ]
+  },
+  {
+    aspect: "Kreativitas & Inovasi",
+    levels: [
+      "Menghasilkan ide orisinal yang unik dan menerapkannya secara efektif.",
+      "Menghasilkan ide yang baik dengan sedikit kebaruan dalam penerapan.",
+      "Ide masih umum dan kurang menunjukkan kebaruan.",
+      "Tidak menunjukkan upaya kreatif dalam penyelesaian tugas."
+    ]
+  },
+  {
+    aspect: "Komunikasi & Presentasi",
+    levels: [
+      "Menyampaikan ide dengan sangat jelas, terstruktur, dan menarik perhatian audiens.",
+      "Menyampaikan ide dengan jelas dan cukup terstruktur.",
+      "Penyampaian kurang terstruktur namun ide utama dapat dipahami.",
+      "Penyampaian tidak jelas dan sulit dipahami."
+    ]
+  },
+  {
+    aspect: "Kerja Sama Tim",
+    levels: [
+      "Berperan aktif, menghargai pendapat, dan berkontribusi besar terhadap hasil kelompok.",
+      "Berpartisipasi aktif dan berkontribusi dengan baik dalam kelompok.",
+      "Berpartisipasi namun kontribusi masih terbatas.",
+      "Kurang berpartisipasi dan tidak berkontribusi dalam kelompok."
+    ]
+  },
+  {
+    aspect: "Ketepatan Waktu",
+    levels: [
+      "Menyelesaikan semua tugas tepat waktu atau lebih awal dengan kualitas tinggi.",
+      "Menyelesaikan tugas tepat waktu dengan kualitas baik.",
+      "Menyelesaikan tugas sedikit terlambat atau kualitas belum optimal.",
+      "Sering terlambat dan kualitas tugas kurang memadai."
+    ]
+  }
+];
+
+const levelColors = ["#4a7c59","#d4a373","#c08552","#9e3b33"];
+const levelBg = ["#edf5f0","#fdf6ee","#faf0e6","#fbeae8"];
+
+function buildTable() {
+  const tbody = document.getElementById('rubricBody');
+  tbody.innerHTML = rubricData.map((row, ri) => `
+    <tr class="fade-up" style="border-bottom:1px solid #e6ddd1;">
+      <td class="px-4 py-4 font-700" style="color:#2c2418;background:#faf6f1;">${row.aspect}</td>
+      ${row.levels.map((desc, li) => `
+        <td class="px-4 py-4 rubric-cell" style="background:${levelBg[li]};border-left:1px solid #e6ddd1;">
+          <div class="w-2 h-2 rounded-full mb-2" style="background:${levelColors[li]};"></div>
+          <span style="color:#5a4d3a;line-height:1.5;">${desc}</span>
+        </td>
+      `).join('')}
+    </tr>
+  `).join('');
+  lucide.createIcons();
+}
+
+const defaultConfig = {
+  table_title: "Rubrik Penilaian",
+  subject_name: "Mata Pelajaran",
+  background_color: "#f0ebe3",
+  surface_color: "#ffffff",
+  text_color: "#2c2418",
+  accent_color: "#d4a373",
+  header_bg_color: "#2c2418",
+  font_family: "Plus Jakarta Sans",
+  font_size: 14
+};
+
+function applyConfig(config) {
+  const c = { ...defaultConfig, ...config };
+  document.getElementById('titleDisplay').textContent = c.table_title;
+  document.getElementById('subjectDisplay').textContent = c.subject_name;
+  document.getElementById('app').style.background = c.background_color;
+
+  const font = `${c.font_family}, Plus Jakarta Sans, sans-serif`;
+  document.body.style.fontFamily = font;
+
+  const base = c.font_size || 14;
+  document.getElementById('titleDisplay').style.fontSize = `${base * 2.2}px`;
+  document.querySelectorAll('table').forEach(t => t.style.fontSize = `${base}px`);
+}
+
+buildTable();
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: v => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+      { get: () => config.header_bg_color || defaultConfig.header_bg_color, set: v => { config.header_bg_color = v; window.elementSdk.setConfig({ header_bg_color: v }); } }
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: v => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: v => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["table_title", config.table_title || defaultConfig.table_title],
+    ["subject_name", config.subject_name || defaultConfig.subject_name]
+  ])
+});
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ec906adc3724dae',t:'MTc3NjIzNTkzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
